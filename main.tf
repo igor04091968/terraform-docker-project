@@ -1,15 +1,26 @@
 terraform {
   required_providers {
-    local = {
-      source = "hashicorp/local"
-      version = "2.5.1"
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 3.9.0"
     }
   }
 }
 
-provider "local" {}
+provider "docker" {}
 
-resource "local_file" "example" {
-  content  = "Hello, Terraform!"
-  filename = "${path.module}/hello.txt"
+resource "docker_image" "flask_app_image" {
+  name         = "my-flask-app:v1"
+  build {
+    context = "/home/igor/docker_project"
+  }
+}
+
+resource "docker_container" "flask_app_container" {
+  image = docker_image.flask_app_image.name
+  name  = "my-flask-app-container"
+  ports {
+    internal = 5000
+    external = 5000
+  }
 }
